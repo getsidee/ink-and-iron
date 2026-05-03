@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-blood: var(--blood);
+  --color-mustard: var(--mustard);
+  --color-parchment: var(--parchment);
+  --color-parchment-dark: var(--parchment-dark);
+  --font-display: "UnifrakturCook", "Cormorant Garamond", serif;
+  --font-serif-bold: "Cormorant Garamond", "Times New Roman", serif;
+  --font-mono: "Special Elite", "Courier Prime", "Courier New", monospace;
+}
+
+:root {
+  --radius: 0px;
+
+  /* Brand */
+  --parchment: oklch(0.94 0.025 85);          /* aged paper #E8DCCA-ish */
+  --parchment-dark: oklch(0.86 0.04 80);
+  --ink: oklch(0.18 0.01 60);                 /* deep charcoal black */
+  --blood: oklch(0.48 0.18 25);               /* traditional tattoo red */
+  --mustard: oklch(0.74 0.13 80);             /* muted mustard */
+
+  --background: var(--parchment);
+  --foreground: var(--ink);
+  --card: var(--parchment);
+  --card-foreground: var(--ink);
+  --popover: var(--parchment);
+  --popover-foreground: var(--ink);
+  --primary: var(--blood);
+  --primary-foreground: oklch(0.98 0.01 85);
+  --secondary: var(--ink);
+  --secondary-foreground: var(--parchment);
+  --muted: var(--parchment-dark);
+  --muted-foreground: oklch(0.35 0.02 60);
+  --accent: var(--mustard);
+  --accent-foreground: var(--ink);
+  --destructive: var(--blood);
+  --destructive-foreground: var(--parchment);
+  --border: var(--ink);
+  --input: var(--ink);
+  --ring: var(--blood);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html, body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-mono);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* ---- Parchment + grain overlay ---- */
+.bg-parchment-paper {
+  background-color: var(--parchment);
+  background-image:
+    radial-gradient(circle at 20% 10%, oklch(0.88 0.05 75 / 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 80% 90%, oklch(0.82 0.06 70 / 0.45) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, oklch(0.92 0.03 80 / 0) 0%, oklch(0.78 0.06 65 / 0.35) 100%);
+}
+
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ---- Thick borders utility ---- */
+.border-ink-2 { border: 2px solid var(--ink); }
+.border-ink-3 { border: 3px solid var(--ink); }
+.border-ink-4 { border: 4px solid var(--ink); }
+
+/* ---- Hard offset shadow (no blur, classic poster) ---- */
+.shadow-stamp { box-shadow: 6px 6px 0 0 var(--ink); }
+.shadow-stamp-blood { box-shadow: 6px 6px 0 0 var(--blood); }
+
+/* ---- Custom cursor ---- */
+* { cursor: none; }
+.cursor-dot, .cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate3d(-100px, -100px, 0);
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--blood);
+  border: 1px solid var(--ink);
+}
+.cursor-ring {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  transition: transform 120ms ease-out, background-color 120ms;
+}
+.cursor-ring.hover {
+  background: var(--blood);
+  mix-blend-mode: multiply;
+}
+
+/* needle-style crosshair lines through the ring center */
+.cursor-ring::before, .cursor-ring::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+}
+.cursor-ring::before { top: 50%; left: -8px; right: -8px; height: 2px; transform: translateY(-50%); }
+.cursor-ring::after  { left: 50%; top: -8px; bottom: -8px; width: 2px; transform: translateX(-50%); }
+
+/* ---- Portfolio photo grayscale -> color ---- */
+.portfolio-img {
+  filter: grayscale(100%) contrast(1.05);
+  transition: filter 400ms ease, transform 600ms ease;
+}
+.portfolio-card:hover .portfolio-img {
+  filter: grayscale(0%) contrast(1);
+  transform: scale(1.04);
+}
+
+/* ---- Flash icon hover/active ---- */
+.flash-icon {
+  transition: color 150ms ease, transform 200ms ease, background-color 150ms;
+  color: var(--ink);
+}
+.flash-icon:hover, .flash-icon.active {
+  color: var(--blood);
+  transform: rotate(-3deg) scale(1.05);
+  background-color: oklch(0.94 0.025 85);
+}
+
+/* ---- Marquee ticker ---- */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.ticker-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: ticker 40s linear infinite;
+}
+
+/* ---- Stamp rotate ---- */
+.stamp { transform: rotate(-6deg); }
+.stamp-r { transform: rotate(4deg); }
